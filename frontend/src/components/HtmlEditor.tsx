@@ -17,14 +17,14 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
 
   if (!mounted) {
     return (
-      <div className="h-full w-full bg-white rounded-lg border border-[var(--color-border)] flex items-center justify-center">
-        <div className="text-[var(--color-text-muted)]">编辑器加载中...</div>
+      <div className="flex h-full w-full items-center justify-center border-2 border-ink bg-white text-subtle">
+        编辑器加载中...
       </div>
     );
   }
 
   return (
-    <div className="h-full w-full rounded-lg border border-[var(--color-border)] overflow-hidden bg-white">
+    <div className="h-full w-full overflow-hidden border-2 border-ink bg-white">
       <CodeMirror
         value={value}
         height="100%"

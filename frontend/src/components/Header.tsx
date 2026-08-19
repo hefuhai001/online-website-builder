@@ -1,71 +1,85 @@
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Zap } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { GlassButton } from "./GlassButton";
+import { BrutalButton } from "./BrutalButton";
+import { MobileNav } from "./MobileNav";
+
+const publicLinks = [
+  { label: "首页", href: "/" },
+  { label: "模板", href: "/templates" },
+];
+
+const authLinks = [
+  { label: "新建页面", href: "/editor" },
+  { label: "我的页面", href: "/dashboard" },
+];
 
 export function Header() {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+  const links = isAuthenticated ? [...publicLinks, ...authLinks] : publicLinks;
 
   return (
     <motion.header
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 25 }}
-      className="fixed top-0 left-0 right-0 z-50 glass-strong border-b border-white/40"
+      className="fixed top-0 left-0 right-0 z-50 border-b-2 border-ink bg-paper"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link
-          to="/"
-          className="text-xl font-bold text-gradient hover:opacity-80 transition-opacity"
-        >
-          HTML 发布平台
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold text-ink">
+          <span className="flex h-8 w-8 items-center justify-center border-2 border-ink bg-acid">
+            <Zap size={18} strokeWidth={3} />
+          </span>
+          Pageburst
         </Link>
 
-        <nav className="flex items-center gap-4">
+        <nav className="hidden items-center gap-1 md:flex">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              to={link.href}
+              className="px-4 py-2 font-display text-sm font-bold uppercase tracking-wide text-ink transition-colors hover:bg-acid hover:underline"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 md:flex">
           {isAuthenticated ? (
             <>
-              <Link
-                to="/editor"
-                className="px-4 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-white/40 transition-all"
-              >
-                新建页面
-              </Link>
-              <Link
-                to="/dashboard"
-                className="px-4 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-white/40 transition-all"
-              >
-                我的页面
-              </Link>
-              <span className="text-sm text-slate-500 px-3 py-1 bg-white/40 rounded-full">
+              <span className="border-2 border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink">
                 {user?.username}
               </span>
-              <GlassButton onClick={handleLogout} variant="secondary">
+              <BrutalButton
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  logout();
+                  navigate("/login");
+                }}
+              >
                 退出
-              </GlassButton>
+              </BrutalButton>
             </>
           ) : (
             <>
-              <Link
-                to="/login"
-                className="px-4 py-2 rounded-xl text-slate-700 hover:text-indigo-600 hover:bg-white/40 transition-all"
-              >
-                登录
+              <Link to="/login">
+                <BrutalButton variant="outline" size="sm">登录</BrutalButton>
               </Link>
-              <GlassButton
-                onClick={() => navigate("/register")}
-                variant="primary"
-              >
-                注册
-              </GlassButton>
+              <Link to="/register">
+                <BrutalButton size="sm">注册</BrutalButton>
+              </Link>
             </>
           )}
-        </nav>
+        </div>
+
+        <div className="md:hidden">
+          <MobileNav links={links} />
+        </div>
       </div>
     </motion.header>
   );

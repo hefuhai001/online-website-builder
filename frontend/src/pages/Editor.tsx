@@ -1,9 +1,13 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion, type PanInfo } from "framer-motion";
+import { toast } from "sonner";
+import { Save, Eye, EyeOff, ArrowLeft, Copy, ExternalLink, LayoutDashboard, Sparkles, Code2, Monitor } from "lucide-react";
 import { HtmlEditor } from "../components/HtmlEditor";
-import { createPage, getPublicUrl } from "../services/page.service";
-import { GlassButton } from "../components/GlassButton";
+import { createPage, getPage, getPublicUrl, updatePage } from "../services/page.service";
+import { templates } from "../data/templates";
+import { BrutalButton } from "../components/BrutalButton";
+import { BrutalInput } from "../components/BrutalInput";
 
 const DEFAULT_HTML = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -13,81 +17,132 @@ const DEFAULT_HTML = `<!DOCTYPE html>
   <title>我的页面</title>
   <style>
     body {
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       max-width: 800px;
       margin: 0 auto;
-      padding: 40px 20px;
+      padding: 48px 24px;
       line-height: 1.6;
+      color: #111;
+      background: #FAFAFA;
     }
-    h1 { color: #4f46e5; }
+    h1 { font-size: 40px; letter-spacing: -1px; margin-bottom: 16px; }
+    p { font-size: 18px; color: #444; }
+    .cta { display: inline-block; margin-top: 24px; padding: 14px 28px; background: #111; color: #FAFAFA; text-decoration: none; font-weight: bold; border: 3px solid #111; box-shadow: 4px 4px 0 #FF2D6E; }
   </style>
 </head>
 <body>
-  <h1>Hello, World!</h1>
+  <h1>Hello, Pageburst!</h1>
   <p>在这里编写你的 HTML 代码，然后点击发布。</p>
+  <a href="#" class="cta">开始创作</a>
 </body>
 </html>`;
 
 export function Editor() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const pageIdParam = searchParams.get("id");
+  const templateId = searchParams.get("template");
+
+  const [pageId, setPageId] = useState<number | null>(pageIdParam ? Number(pageIdParam) : null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [htmlContent, setHtmlContent] = useState(DEFAULT_HTML);
+  const [isPublic, setIsPublic] = useState(true);
   const [publishedUrl, setPublishedUrl] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(!!pageIdParam);
   const [split, setSplit] = useState(50);
-  const navigate = useNavigate();
+  const [mobileTab, setMobileTab] = useState<"code" | "preview">("code");
   const workspaceRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (pageIdParam) {
+      const id = Number(pageIdParam);
+      setIsLoading(true);
+      getPage(id)
+        .then((page) => {
+          setPageId(page.id);
+          setTitle(page.title ?? "");
+          setSlug(page.slug);
+          setHtmlContent(page.html_content);
+          setIsPublic(page.is_public);
+        })
+        .catch(() => {
+          toast.error("加载页面失败");
+          navigate("/dashboard");
+        })
+        .finally(() => setIsLoading(false));
+    } else if (templateId) {
+      const template = templates.find((t) => t.id === templateId);
+      if (template) {
+        setHtmlContent(template.html);
+        setTitle(template.title);
+      }
+    }
+  }, [pageIdParam, templateId, navigate]);
 
   const handlePublish = async () => {
     if (!htmlContent.trim()) {
-      setError("HTML 内容不能为空");
+      toast.error("HTML 内容不能为空");
       return;
     }
-
-    setError("");
     setIsSubmitting(true);
-
     try {
       const page = await createPage({
         title: title || undefined,
         slug: slug || undefined,
         html_content: htmlContent,
       });
+      setPageId(page.id);
+      setSlug(page.slug);
       setPublishedUrl(getPublicUrl(page.slug));
+      setSearchParams({ id: String(page.id) });
+      toast.success("发布成功", { description: `链接：${getPublicUrl(page.slug)}` });
     } catch (err) {
-      const axiosErr = err as {
-        message?: string;
-        response?: { status?: number; data?: { error?: { message?: string } } };
-      };
       const message =
-        axiosErr.response?.data?.error?.message ||
-        axiosErr.message ||
-        "发布失败，请重试";
-      setError(message);
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message || "发布失败，请重试";
+      toast.error("发布失败", { description: message });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!pageId) return;
+    if (!htmlContent.trim()) {
+      toast.error("HTML 内容不能为空");
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      await updatePage(pageId, {
+        title: title || undefined,
+        slug: slug || undefined,
+        html_content: htmlContent,
+        is_public: isPublic,
+      });
+      toast.success("保存成功");
+    } catch (err) {
+      const message =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message || "保存失败，请重试";
+      toast.error("保存失败", { description: message });
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleCopyUrl = async () => {
-    if (!publishedUrl) return;
+    const url = publishedUrl || (slug ? getPublicUrl(slug) : "");
+    if (!url) return;
     try {
-      await navigator.clipboard.writeText(publishedUrl);
-      alert("链接已复制到剪贴板");
+      await navigator.clipboard.writeText(url);
+      toast.success("链接已复制");
     } catch {
-      alert(publishedUrl);
+      toast.error("复制失败", { description: url });
     }
-  };
-
-  const handleView = () => {
-    if (publishedUrl) {
-      window.open(publishedUrl, "_blank");
-    }
-  };
-
-  const handleGoDashboard = () => {
-    navigate("/dashboard");
   };
 
   const handleDrag = (_: unknown, info: PanInfo) => {
@@ -98,121 +153,163 @@ export function Editor() {
     setSplit(Math.min(80, Math.max(20, percentage)));
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 items-center justify-center bg-paper pt-24">
+        <div className="flex items-center gap-3 border-2 border-ink bg-white px-6 py-4 shadow-brutal">
+          <Sparkles className="h-5 w-5 animate-spin" />
+          <span className="font-display font-bold">加载中...</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-4 md:px-6 py-4 gap-4">
-      {/* Glass toolbar */}
+    <div className="flex flex-1 flex-col gap-4 bg-paper px-4 pt-28 pb-4 md:px-6">
+      {/* Toolbar */}
       <motion.div
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="glass-strong rounded-3xl px-5 py-4 shadow-soft"
+        className="border-2 border-ink bg-paper p-4 shadow-brutal md:p-5"
       >
-        <div className="flex flex-col md:flex-row md:items-end gap-4">
-          <div className="flex-1 min-w-0">
-            <label className="block text-xs font-semibold text-[var(--color-text)] uppercase tracking-wide mb-1.5">
-              页面标题
-            </label>
-            <input
-              type="text"
+        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+          <Link to="/" className="hidden items-center gap-2 font-display text-lg font-bold text-ink md:flex">
+            <span className="flex h-7 w-7 items-center justify-center bg-acid text-ink">
+              <ArrowLeft className="h-4 w-4" />
+            </span>
+            Pageburst
+          </Link>
+
+          <div className="flex-1">
+            <BrutalInput
+              label="页面标题"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="例如：我的个人主页"
-              className="glass-input w-full"
+              className="py-2"
             />
           </div>
-          <div className="flex-1 min-w-0">
-            <label className="block text-xs font-semibold text-[var(--color-text)] uppercase tracking-wide mb-1.5">
-              链接后缀（可选）
-            </label>
-            <input
-              type="text"
+
+          <div className="md:w-64">
+            <BrutalInput
+              label="链接后缀"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="例如 my-page，留空则自动生成"
-              className="glass-input w-full"
+              placeholder={pageId ? slug : "留空则自动生成"}
+              className="py-2"
             />
           </div>
-          <GlassButton
-            onClick={handlePublish}
-            disabled={isSubmitting}
-            variant="primary"
-            className="whitespace-nowrap"
-          >
-            {isSubmitting ? "发布中..." : "一键发布"}
-          </GlassButton>
-        </div>
 
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="mt-4 p-3 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-600 text-sm"
+          <button
+            onClick={() => setIsPublic((v) => !v)}
+            className={`flex items-center gap-2 border-2 border-ink px-4 py-3 font-display text-sm font-bold uppercase tracking-wide transition-all ${
+              isPublic ? "bg-acid text-ink" : "bg-ink text-paper"
+            }`}
           >
-            {error}
-          </motion.div>
-        )}
+            {isPublic ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+            {isPublic ? "公开" : "私有"}
+          </button>
+
+          <div className="flex items-center gap-2">
+            {pageId && (
+              <BrutalButton variant="outline" onClick={handleSave} disabled={isSubmitting}>
+                <Save className="h-4 w-4" />
+                保存
+              </BrutalButton>
+            )}
+            <BrutalButton variant="secondary" onClick={handlePublish} disabled={isSubmitting}>
+              <Sparkles className="h-4 w-4" />
+              {pageId ? "重新发布" : "一键发布"}
+            </BrutalButton>
+          </div>
+        </div>
 
         {publishedUrl && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            className="mt-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20"
+            className="mt-4 border-2 border-ink bg-acid p-4"
           >
-            <p className="text-sm text-emerald-700 font-medium mb-2">发布成功！公开链接：</p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <p className="font-display text-sm font-bold uppercase tracking-wide text-ink">发布成功</p>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <a
                 href={publishedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--color-primary)] hover:underline break-all text-sm font-medium"
+                className="break-all font-mono text-sm font-semibold text-ink underline-offset-4 hover:underline"
               >
                 {publishedUrl}
               </a>
-              <div className="flex items-center gap-2 sm:ml-auto">
-                <GlassButton variant="secondary" onClick={handleCopyUrl} className="text-xs px-3 py-1.5">
+              <div className="flex flex-wrap gap-2">
+                <BrutalButton size="sm" variant="outline" onClick={handleCopyUrl}>
+                  <Copy className="h-4 w-4" />
                   复制
-                </GlassButton>
-                <GlassButton variant="secondary" onClick={handleView} className="text-xs px-3 py-1.5">
-                  打开
-                </GlassButton>
-                <GlassButton variant="secondary" onClick={handleGoDashboard} className="text-xs px-3 py-1.5">
-                  我的页面
-                </GlassButton>
+                </BrutalButton>
+                <a href={publishedUrl} target="_blank" rel="noopener noreferrer">
+                  <BrutalButton size="sm" variant="outline">
+                    <ExternalLink className="h-4 w-4" />
+                    打开
+                  </BrutalButton>
+                </a>
+                <Link to="/dashboard">
+                  <BrutalButton size="sm" variant="outline">
+                    <LayoutDashboard className="h-4 w-4" />
+                    管理
+                  </BrutalButton>
+                </Link>
               </div>
             </div>
           </motion.div>
         )}
       </motion.div>
 
-      {/* Workspace */}
-      <div
-        ref={workspaceRef}
-        className="flex-1 flex flex-col lg:flex-row min-h-0 gap-3 pb-2"
-      >
-        {/* Code editor pane */}
-        <motion.div
-          style={{ width: `calc(${split}% - 10px)` }}
-          className="hidden lg:flex flex-col min-h-0 rounded-3xl overflow-hidden glass-strong shadow-soft"
+      {/* Mobile tabs */}
+      <div className="flex border-2 border-ink bg-paper md:hidden">
+        <button
+          onClick={() => setMobileTab("code")}
+          className={`flex flex-1 items-center justify-center gap-2 py-3 font-display text-sm font-bold uppercase tracking-wide ${
+            mobileTab === "code" ? "bg-ink text-paper" : "bg-paper text-ink"
+          }`}
         >
-          <div className="px-4 py-2 border-b border-white/50 bg-white/30 text-xs font-semibold text-[var(--color-text-muted)] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-indigo-400" />
-            HTML 代码
-          </div>
-          <div className="flex-1 min-h-0 p-3 bg-white/40">
-            <HtmlEditor value={htmlContent} onChange={setHtmlContent} />
-          </div>
-        </motion.div>
+          <Code2 className="h-4 w-4" /> 代码
+        </button>
+        <button
+          onClick={() => setMobileTab("preview")}
+          className={`flex flex-1 items-center justify-center gap-2 py-3 font-display text-sm font-bold uppercase tracking-wide ${
+            mobileTab === "preview" ? "bg-ink text-paper" : "bg-paper text-ink"
+          }`}
+        >
+          <Monitor className="h-4 w-4" /> 预览
+        </button>
+      </div>
 
-        {/* Mobile code editor */}
-        <div className="lg:hidden flex-1 min-h-0 rounded-3xl overflow-hidden glass-strong shadow-soft flex flex-col">
-          <div className="px-4 py-2 border-b border-white/50 bg-white/30 text-xs font-semibold text-[var(--color-text-muted)] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-indigo-400" />
-            HTML 代码
+      {/* Workspace */}
+      <div ref={workspaceRef} className="flex min-h-0 flex-1 flex-col gap-3 pb-2 lg:flex-row">
+        {/* Desktop code pane */}
+        <div
+          style={{ width: `calc(${split}% - 10px)` }}
+          className="hidden min-h-0 flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal lg:flex"
+        >
+          <div className="flex items-center gap-2 border-b-2 border-ink bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wide text-paper">
+            <Code2 className="h-4 w-4" /> HTML 代码
           </div>
-          <div className="flex-1 min-h-0 p-3 bg-white/40">
+          <div className="min-h-0 flex-1 p-2">
             <HtmlEditor value={htmlContent} onChange={setHtmlContent} />
           </div>
         </div>
+
+        {/* Mobile code pane */}
+        {mobileTab === "code" && (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal lg:hidden">
+            <div className="flex items-center gap-2 border-b-2 border-ink bg-ink px-4 py-2 text-xs font-bold uppercase tracking-wide text-paper">
+              <Code2 className="h-4 w-4" /> HTML 代码
+            </div>
+            <div className="min-h-0 flex-1 p-2">
+              <HtmlEditor value={htmlContent} onChange={setHtmlContent} />
+            </div>
+          </div>
+        )}
 
         {/* Draggable divider */}
         <motion.div
@@ -220,47 +317,38 @@ export function Editor() {
           dragMomentum={false}
           dragElastic={0}
           onDrag={handleDrag}
-          className="hidden lg:flex flex-col items-center justify-center w-5 cursor-col-resize group"
+          className="hidden cursor-col-resize flex-col items-center justify-center lg:flex"
+          style={{ width: 20 }}
         >
-          <div className="h-16 w-1 rounded-full bg-slate-300 group-hover:bg-indigo-400 transition-colors" />
-          <div className="w-3 h-3 rounded-full bg-white shadow-soft border border-slate-200 my-1" />
-          <div className="h-16 w-1 rounded-full bg-slate-300 group-hover:bg-indigo-400 transition-colors" />
+          <div className="h-16 w-1 bg-ink/30 transition-colors hover:bg-electric" />
+          <div className="my-1 h-3 w-3 border-2 border-ink bg-acid" />
+          <div className="h-16 w-1 bg-ink/30 transition-colors hover:bg-electric" />
         </motion.div>
 
-        {/* Preview pane */}
-        <motion.div
+        {/* Desktop preview pane */}
+        <div
           style={{ width: `calc(${100 - split}% - 10px)` }}
-          className="hidden lg:flex flex-col min-h-0 rounded-3xl overflow-hidden glass-strong shadow-soft"
+          className="hidden min-h-0 flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal lg:flex"
         >
-          <div className="px-4 py-2 border-b border-white/50 bg-white/30 text-xs font-semibold text-[var(--color-text-muted)] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            实时预览
+          <div className="flex items-center gap-2 border-b-2 border-ink bg-acid px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink">
+            <Monitor className="h-4 w-4" /> 实时预览
           </div>
-          <div className="flex-1 min-h-0 bg-white">
-            <iframe
-              title="preview"
-              srcDoc={htmlContent}
-              className="w-full h-full border-0"
-              sandbox="allow-scripts"
-            />
-          </div>
-        </motion.div>
-
-        {/* Mobile preview */}
-        <div className="lg:hidden flex-1 min-h-0 rounded-3xl overflow-hidden glass-strong shadow-soft flex flex-col">
-          <div className="px-4 py-2 border-b border-white/50 bg-white/30 text-xs font-semibold text-[var(--color-text-muted)] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            实时预览
-          </div>
-          <div className="flex-1 min-h-0 bg-white">
-            <iframe
-              title="preview"
-              srcDoc={htmlContent}
-              className="w-full h-full border-0"
-              sandbox="allow-scripts"
-            />
+          <div className="min-h-0 flex-1 bg-white">
+            <iframe title="preview" srcDoc={htmlContent} className="h-full w-full border-0" sandbox="allow-scripts" />
           </div>
         </div>
+
+        {/* Mobile preview pane */}
+        {mobileTab === "preview" && (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden border-2 border-ink bg-white shadow-brutal lg:hidden">
+            <div className="flex items-center gap-2 border-b-2 border-ink bg-acid px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink">
+              <Monitor className="h-4 w-4" /> 实时预览
+            </div>
+            <div className="min-h-0 flex-1 bg-white">
+              <iframe title="preview" srcDoc={htmlContent} className="h-full w-full border-0" sandbox="allow-scripts" />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

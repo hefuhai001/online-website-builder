@@ -11,8 +11,10 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <div className="text-[var(--color-text-muted)]">加载中...</div>
+      <div className="flex min-h-[60vh] flex-1 items-center justify-center bg-paper">
+        <div className="flex items-center gap-3 border-2 border-ink bg-white px-6 py-4 shadow-brutal">
+          <span className="font-display font-bold">加载中...</span>
+        </div>
       </div>
     );
   }

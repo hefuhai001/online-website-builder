@@ -1,63 +1,54 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Header } from "./components/Header";
+import { Footer } from "./components/Footer";
+import { PageTransition } from "./components/PageTransition";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { Toaster } from "@/components/ui/sonner";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { Editor } from "./pages/Editor";
 import { Dashboard } from "./pages/Dashboard";
 import { ViewPage } from "./pages/ViewPage";
+import { Templates } from "./pages/Templates";
 
-function AnimatedRoutes() {
+export default function App() {
   const location = useLocation();
-  return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -12 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="flex-1 flex flex-col min-h-0"
-      >
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route
-            path="/editor"
-            element={
-              <ProtectedRoute>
-                <Editor />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/view/:slug" element={<ViewPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
+  const isAppPage = location.pathname === "/editor" || location.pathname === "/dashboard";
 
-function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-background)]">
+    <div className="flex min-h-screen flex-col bg-paper">
       <Header />
-      <main className="flex-1 flex flex-col min-h-0 pt-16">
-        <AnimatedRoutes />
+      <main className="flex flex-1 flex-col pt-16">
+        <Routes location={location}>
+          <Route element={<PageTransition />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/templates" element={<Templates />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/editor"
+              element={
+                <ProtectedRoute>
+                  <Editor />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/view/:slug" element={<ViewPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
       </main>
+      {!isAppPage && <Footer />}
+      <Toaster position="top-center" richColors />
     </div>
   );
 }
-
-export default App;
