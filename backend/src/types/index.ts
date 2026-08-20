@@ -17,7 +17,7 @@ export interface Page {
   title: string | null;
   html_content: string;
   user_id: number;
-  is_public: number;
+  is_public: boolean;
   view_count: number;
   created_at: string;
   updated_at: string;
@@ -27,7 +27,7 @@ export interface PageListItem {
   id: number;
   slug: string;
   title: string | null;
-  is_public: number;
+  is_public: boolean;
   view_count: number;
   created_at: string;
   updated_at: string;

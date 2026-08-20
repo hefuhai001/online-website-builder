@@ -48,7 +48,7 @@ export default function App() {
         </Routes>
       </main>
       {!isAppPage && <Footer />}
-      <Toaster position="top-center" richColors />
+      <Toaster position="bottom-center" richColors />
     </div>
   );
 }
