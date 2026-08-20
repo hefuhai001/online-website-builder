@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useLocation, Outlet } from "react-router-dom";
+import { useLocation, useOutlet } from "react-router-dom";
 
 export function PageTransition() {
   const location = useLocation();
+  const element = useOutlet();
+
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0, y: 12 }}
@@ -13,7 +15,7 @@ export function PageTransition() {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="flex-1 flex flex-col min-h-0"
       >
-        <Outlet />
+        {element}
       </motion.div>
     </AnimatePresence>
   );
