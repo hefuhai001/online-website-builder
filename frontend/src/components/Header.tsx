@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -38,13 +38,18 @@ export function Header() {
 
         <nav className="hidden items-center gap-1 md:flex">
           {links.map((link) => (
-            <Link
+            <NavLink
               key={link.href}
               to={link.href}
-              className="px-4 py-2 font-display text-sm font-bold uppercase tracking-wide text-ink transition-colors hover:bg-acid hover:underline"
+              end={link.href === "/"}
+              className={({ isActive }) =>
+                `px-4 py-2 font-display text-sm font-bold uppercase tracking-wide transition-colors hover:bg-acid hover:underline ${
+                  isActive ? "bg-ink text-paper" : "text-ink"
+                }`
+              }
             >
               {link.label}
-            </Link>
+            </NavLink>
           ))}
         </nav>
 

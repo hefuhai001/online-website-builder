@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Zap } from "lucide-react";
 import {
   Sheet,
@@ -18,6 +18,10 @@ interface MobileNavProps {
 export function MobileNav({ links }: MobileNavProps) {
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const isActive = (href: string) =>
+    href === "/" ? location.pathname === "/" : location.pathname.startsWith(href);
 
   return (
     <Sheet>
@@ -42,7 +46,10 @@ export function MobileNav({ links }: MobileNavProps) {
             <SheetClose asChild key={link.href}>
               <Link
                 to={link.href}
-                className="border-2 border-transparent px-4 py-3 font-display text-sm font-bold uppercase tracking-wide text-ink transition-all hover:border-ink hover:bg-acid hover:shadow-brutal-sm"
+                aria-current={isActive(link.href) ? "page" : undefined}
+                className={`border-2 px-4 py-3 font-display text-sm font-bold uppercase tracking-wide transition-all hover:border-ink hover:bg-acid hover:shadow-brutal-sm ${
+                  isActive(link.href) ? "border-ink bg-ink text-paper" : "border-transparent text-ink"
+                }`}
               >
                 {link.label}
               </Link>

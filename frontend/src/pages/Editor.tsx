@@ -322,7 +322,10 @@ export function Editor() {
       </div>
 
       {/* Workspace */}
-      <div ref={workspaceRef} className="flex min-h-0 flex-1 flex-col gap-3 pb-2 lg:flex-row lg:gap-0">
+      <div
+        ref={workspaceRef}
+        className="flex min-h-0 flex-1 flex-col gap-3 pb-2 max-lg:h-[55dvh] max-lg:basis-auto lg:flex-row lg:gap-0"
+      >
         {/* Desktop code pane */}
         <div
           style={{ width: `calc(${split}% - 10px)` }}

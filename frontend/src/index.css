@@ -120,6 +120,41 @@
   height: 100%;
 }
 
+/* @uiw/react-codemirror 外层主题容器，必须同样拉伸高度，否则编辑器按内容高度溢出被裁剪 */
+.cm-theme {
+  height: 100%;
+}
+
 .cm-editor .cm-scroller {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
+}
+
+/* 全局滚动条：纤细不挤占页面空间，融入粗野主义设计系统 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, 0.35) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(17, 17, 17, 0.3);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-electric);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
 }
