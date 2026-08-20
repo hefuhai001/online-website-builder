@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { BrutalButton } from "./BrutalButton";
 import { useAuth } from "../hooks/useAuth";
+import { InstallButton } from "./InstallButton";
 
 interface MobileNavProps {
   links: { label: string; href: string }[];
@@ -58,6 +59,7 @@ export function MobileNav({ links }: MobileNavProps) {
         </nav>
 
         <div className="mt-auto flex flex-col gap-3 border-t-2 border-ink pt-6">
+          <InstallButton size="default" className="w-full" />
           {isAuthenticated ? (
             <>
               <span className="px-1 text-sm font-semibold text-subtle">{user?.username}</span>

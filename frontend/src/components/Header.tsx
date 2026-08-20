@@ -4,6 +4,7 @@ import { Zap } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { BrutalButton } from "./BrutalButton";
 import { MobileNav } from "./MobileNav";
+import { InstallButton } from "./InstallButton";
 
 const publicLinks = [
   { label: "首页", href: "/" },
@@ -54,6 +55,7 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <InstallButton />
           {isAuthenticated ? (
             <>
               <span className="border-2 border-ink px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-ink">
