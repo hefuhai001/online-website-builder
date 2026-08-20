@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
@@ -5,12 +6,14 @@ import { PageTransition } from "./components/PageTransition";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Toaster } from "@/components/ui/sonner";
 import { Home } from "./pages/Home";
-import { Login } from "./pages/Login";
-import { Register } from "./pages/Register";
-import { Editor } from "./pages/Editor";
-import { Dashboard } from "./pages/Dashboard";
-import { ViewPage } from "./pages/ViewPage";
-import { Templates } from "./pages/Templates";
+
+// 首屏之外的页面懒加载分包，Editor（含 CodeMirror）只在进入编辑页时加载
+const Login = lazy(() => import("./pages/Login").then((m) => ({ default: m.Login })));
+const Register = lazy(() => import("./pages/Register").then((m) => ({ default: m.Register })));
+const Editor = lazy(() => import("./pages/Editor").then((m) => ({ default: m.Editor })));
+const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
+const ViewPage = lazy(() => import("./pages/ViewPage").then((m) => ({ default: m.ViewPage })));
+const Templates = lazy(() => import("./pages/Templates").then((m) => ({ default: m.Templates })));
 
 export default function App() {
   const location = useLocation();

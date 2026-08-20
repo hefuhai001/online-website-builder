@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation, useOutlet } from "react-router-dom";
 
@@ -15,7 +16,15 @@ export function PageTransition() {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="flex-1 flex flex-col min-h-0"
       >
-        {element}
+        <Suspense
+          fallback={
+            <div className="flex flex-1 items-center justify-center py-24">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink border-t-transparent" />
+            </div>
+          }
+        >
+          {element}
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );
