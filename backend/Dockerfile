@@ -1,5 +1,5 @@
 # ---------- 构建阶段 ----------
-FROM node:22.19.0 AS builder
+FROM node:22 AS builder
 WORKDIR /app
 
 # better-sqlite3 为原生模块：预编译二进制缺失时需编译工具兜底
@@ -9,7 +9,7 @@ RUN apt-get update \
 
 # 先安装依赖以利用 Docker 层缓存
 COPY package.json ./
-RUN npm install --no-audit --no-fund
+RUN npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
 
 COPY tsconfig.json ./
 COPY src ./src

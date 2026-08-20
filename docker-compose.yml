@@ -17,6 +17,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-pageburst-dev-secret-change-me}
     volumes:
       - ./data:/data
+    networks:
+      - webnet
 
   frontend:
     build: ./frontend
@@ -27,3 +29,9 @@ services:
     # Nginx 托管静态资源，并将 /api、/p 反向代理到 backend
     ports:
       - "8080:80"
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    external: true

@@ -1,9 +1,9 @@
 # ---------- 构建阶段 ----------
-FROM node:22.19.0 AS builder
+FROM node:22 AS builder
 WORKDIR /app
 
 COPY package.json ./
-RUN npm install --no-audit --no-fund
+RUN npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
 
 # 构建配置与源码
 COPY index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json \
