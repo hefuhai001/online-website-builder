@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { motion, type PanInfo } from "framer-motion";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Save, Eye, EyeOff, ArrowLeft, Copy, ExternalLink, LayoutDashboard, Sparkles, Code2, Monitor } from "lucide-react";
 import { HtmlEditor } from "../components/HtmlEditor";
@@ -37,6 +37,25 @@ const DEFAULT_HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+function usePreviewUrl(html: string) {
+  const [previewHtml, setPreviewHtml] = useState(html);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setPreviewHtml(html), 300);
+    return () => clearTimeout(timer);
+  }, [html]);
+
+  const previewUrl = useMemo(() => {
+    return URL.createObjectURL(new Blob([previewHtml], { type: "text/html" }));
+  }, [previewHtml]);
+
+  useEffect(() => {
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  return previewUrl;
+}
+
 export function Editor() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -55,6 +74,7 @@ export function Editor() {
   const [split, setSplit] = useState(50);
   const [mobileTab, setMobileTab] = useState<"code" | "preview">("code");
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const previewUrl = usePreviewUrl(htmlContent);
 
   useEffect(() => {
     if (pageIdParam) {
@@ -145,12 +165,29 @@ export function Editor() {
     }
   };
 
-  const handleDrag = (_: unknown, info: PanInfo) => {
+  const MIN_SPLIT = 20;
+  const MAX_SPLIT = 80;
+  const dragRef = useRef<{ startX: number; startSplit: number } | null>(null);
+
+  const handleDividerPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const container = workspaceRef.current;
     if (!container) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { startX: e.clientX, startSplit: split };
+  };
+
+  const handleDividerPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const container = workspaceRef.current;
+    if (!drag || !container) return;
     const rect = container.getBoundingClientRect();
-    const percentage = ((info.point.x - rect.left) / rect.width) * 100;
-    setSplit(Math.min(80, Math.max(20, percentage)));
+    const deltaPercent = ((e.clientX - drag.startX) / rect.width) * 100;
+    setSplit(Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, drag.startSplit + deltaPercent)));
+  };
+
+  const handleDividerPointerUp = () => {
+    dragRef.current = null;
   };
 
   if (isLoading) {
@@ -285,7 +322,7 @@ export function Editor() {
       </div>
 
       {/* Workspace */}
-      <div ref={workspaceRef} className="flex min-h-0 flex-1 flex-col gap-3 pb-2 lg:flex-row">
+      <div ref={workspaceRef} className="flex min-h-0 flex-1 flex-col gap-3 pb-2 lg:flex-row lg:gap-0">
         {/* Desktop code pane */}
         <div
           style={{ width: `calc(${split}% - 10px)` }}
@@ -312,18 +349,18 @@ export function Editor() {
         )}
 
         {/* Draggable divider */}
-        <motion.div
-          drag="x"
-          dragMomentum={false}
-          dragElastic={0}
-          onDrag={handleDrag}
-          className="hidden cursor-col-resize flex-col items-center justify-center lg:flex"
+        <div
+          onPointerDown={handleDividerPointerDown}
+          onPointerMove={handleDividerPointerMove}
+          onPointerUp={handleDividerPointerUp}
+          onPointerCancel={handleDividerPointerUp}
+          className="hidden cursor-col-resize touch-none select-none flex-col items-center justify-center lg:flex"
           style={{ width: 20 }}
         >
           <div className="h-16 w-1 bg-ink/30 transition-colors hover:bg-electric" />
           <div className="my-1 h-3 w-3 border-2 border-ink bg-acid" />
           <div className="h-16 w-1 bg-ink/30 transition-colors hover:bg-electric" />
-        </motion.div>
+        </div>
 
         {/* Desktop preview pane */}
         <div
@@ -334,7 +371,7 @@ export function Editor() {
             <Monitor className="h-4 w-4" /> 实时预览
           </div>
           <div className="min-h-0 flex-1 bg-white">
-            <iframe title="preview" srcDoc={htmlContent} className="h-full w-full border-0" sandbox="allow-scripts" />
+            <iframe title="preview" src={previewUrl} className="h-full w-full border-0" sandbox="allow-scripts" />
           </div>
         </div>
 
@@ -345,7 +382,7 @@ export function Editor() {
               <Monitor className="h-4 w-4" /> 实时预览
             </div>
             <div className="min-h-0 flex-1 bg-white">
-              <iframe title="preview" srcDoc={htmlContent} className="h-full w-full border-0" sandbox="allow-scripts" />
+              <iframe title="preview" src={previewUrl} className="h-full w-full border-0" sandbox="allow-scripts" />
             </div>
           </div>
         )}
