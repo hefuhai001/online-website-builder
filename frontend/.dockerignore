@@ -4,6 +4,5 @@ dist
 .env
 .env.*
 Dockerfile
-nginx.conf
 docker-compose.yml
 .git

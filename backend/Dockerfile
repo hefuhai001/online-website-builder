@@ -1,5 +1,5 @@
 # ---------- 构建阶段 ----------
-FROM node:22-slim AS builder
+FROM node:22.19.0 AS builder
 WORKDIR /app
 
 # better-sqlite3 为原生模块：预编译二进制缺失时需编译工具兜底
@@ -19,7 +19,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # ---------- 运行阶段 ----------
-FROM node:22-slim AS runtime
+FROM node:22.19.0 AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
