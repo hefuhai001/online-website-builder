@@ -1,0 +1,29 @@
+# Pageburst 一键部署
+# 用法：
+#   docker compose up -d --build   # 构建并后台运行
+#   docker compose down            # 停止（数据保留在 ./data 目录）
+# 访问：http://localhost:8080
+
+services:
+  backend:
+    build: ./backend
+    container_name: pageburst-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      # SQLite 数据文件挂载到宿主机的 ./data 目录，持久化保存
+      DATABASE_URL: /data/data.sqlite
+      # 生产环境请通过环境变量覆盖 JWT_SECRET
+      JWT_SECRET: ${JWT_SECRET:-pageburst-dev-secret-change-me}
+    volumes:
+      - ./data:/data
+
+  frontend:
+    build: ./frontend
+    container_name: pageburst-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Nginx 托管静态资源，并将 /api、/p 反向代理到 backend
+    ports:
+      - "8080:80"
