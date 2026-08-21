@@ -39,3 +39,6 @@ Thumbs.db
 .zcode
 backend/data.sqlite-shm
 backend/data.sqlite-wal
+
+# 部署打包产物（体积大，勿提交到仓库）
+*.tar
