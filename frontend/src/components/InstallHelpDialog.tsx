@@ -1,3 +1,4 @@
+// 安装引导弹窗：按平台（iOS / Android / 桌面）展示手动「添加到主屏幕」的操作步骤。
 import {
   Dialog,
   DialogContent,

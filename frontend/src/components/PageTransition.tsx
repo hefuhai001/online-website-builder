@@ -1,3 +1,4 @@
+// 路由级页面切换动画（AnimatePresence + Suspense 懒加载兜底），包裹 App 路由出口。
 import { Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation, useOutlet } from "react-router-dom";

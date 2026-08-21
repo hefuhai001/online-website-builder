@@ -1,3 +1,4 @@
+// shadcn/ui 下拉菜单（Radix DropdownMenu 封装）：触发器 + 内容 / 多选 / 单选 / 子菜单等完整组合。
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { Check, ChevronRight, Circle } from "lucide-react"

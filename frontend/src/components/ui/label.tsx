@@ -1,3 +1,4 @@
+// shadcn/ui 标签（Radix Label 封装），用于表单字段的 label 关联。
 import * as React from "react"
 import * as LabelPrimitive from "@radix-ui/react-label"
 import { cva, type VariantProps } from "class-variance-authority"

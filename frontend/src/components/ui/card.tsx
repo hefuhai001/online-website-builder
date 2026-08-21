@@ -1,3 +1,4 @@
+// shadcn/ui 卡片容器：Card / CardHeader / CardTitle / CardDescription / CardContent / CardFooter 组合。
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

@@ -1,3 +1,5 @@
+// 粗野主义风格按钮：硬边阴影、2px 描边、hover 位移。
+// 变体 primary / secondary / pop / outline / ghost / link，支持 asChild 组合到 Link 等元素。
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Slot } from "@radix-ui/react-slot";

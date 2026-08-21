@@ -1,3 +1,4 @@
+// 顶部固定导航栏：品牌 Logo、导航链接（随登录态变化）、安装按钮与登录/注册入口；移动端由 MobileNav 接管。
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";

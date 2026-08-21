@@ -1,3 +1,4 @@
+// shadcn/ui 徽章组件（cva 变体）：小尺寸状态标签，多配色。
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 

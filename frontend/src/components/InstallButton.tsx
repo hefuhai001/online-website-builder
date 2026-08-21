@@ -1,3 +1,4 @@
+// PWA 安装按钮：可安装时直接触发系统安装；否则按平台弹帮助弹窗；已安装则显示禁用态。
 import { Download } from "lucide-react";
 import { BrutalButton } from "./BrutalButton";
 import { InstallHelpDialog } from "./InstallHelpDialog";

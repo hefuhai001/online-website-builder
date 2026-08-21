@@ -1,3 +1,4 @@
+// shadcn/ui 抽屉（基于 Radix Dialog 封装为 Sheet），MobileNav 移动端导航使用。
 import * as React from "react"
 import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { cva, type VariantProps } from "class-variance-authority"

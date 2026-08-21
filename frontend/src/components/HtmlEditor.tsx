@@ -1,3 +1,4 @@
+// 基于 CodeMirror 的 HTML 代码编辑器封装（vscodeLight 主题），带加载占位。
 import { useEffect, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { html } from "@codemirror/lang-html";

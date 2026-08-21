@@ -1,3 +1,5 @@
+// 全屏动态渐变背景层（fixed 定位、z-index -10，置于所有内容之下）。
+// 注：旧版设计遗留组件，当前页面未引用。
 import { motion } from "framer-motion";
 
 export function AnimatedGradient() {

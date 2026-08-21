@@ -1,3 +1,4 @@
+// shadcn 风格的 sonner Toast 容器，已适配粗野主义样式；全局挂载于 App 根部。
 import { Toaster as Sonner } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;

@@ -1,3 +1,4 @@
+// 可旋转的几何装饰元素（星形 / 箭头 / 圆形 / 方形），用于页面背景点缀，可关闭动画。
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { useState } from "react";

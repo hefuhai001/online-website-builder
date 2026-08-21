@@ -1,5 +1,6 @@
 "use client"
 
+// shadcn/ui 分割线（Radix Separator 封装），支持水平 / 垂直方向。
 import * as React from "react"
 import * as SeparatorPrimitive from "@radix-ui/react-separator"
 
