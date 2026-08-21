@@ -10,6 +10,18 @@
 - 模板市场：从现成模板快速起步
 - 移动端优先的响应式布局，支持安装为 PWA
 
+## 界面预览
+
+<img src="preview/Snipaste_2026-08-21_11-16-48.png" alt="首页" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-25.png" alt="模板市场" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-31.png" alt="编辑器" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-52.png" alt="我的页面" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-18-35.png" alt="移动端页面" width="360" />
+
 ## 技术栈
 
 | 层 | 技术 |
