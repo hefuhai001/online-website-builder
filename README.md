@@ -158,4 +158,12 @@ online-website-builder/
    - 配置 `tsconfig.json`、环境变量 `.env`。
    - 搭建 `server.ts → app.ts → routes → controllers → models → database` 的分层骨架。
 
+---
+
+## 赞助 / Donate
+
+如果这个项目对你有帮助，欢迎请我喝杯奶茶 ☕
+
+![捐赠二维码](frontend/public/donation-qr.jpg)
+
    
