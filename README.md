@@ -168,13 +168,14 @@ JWT_SECRET=你的强随机密钥 docker compose up -d --build
 - 表结构：`users`、`pages`（含 `view_count` 浏览量、`is_public` 可见性）。首次启动自动建表。
 - 数据库文件已被 `.gitignore` 忽略，请勿提交到仓库。
 
-## 部署到生产
+## ☕ 捐赠支持
 
-<<<<<<< HEAD
----
+如果这个项目对你有帮助，请我喝杯奶茶吧～你的支持是我持续维护的动力！
 
-## 赞助 / Donate
+<p align="center">
+  <img src="frontend/public/donation-qr.jpg" alt="捐赠二维码" width="240" />
+</p>
 
-如果这个项目对你有帮助，欢迎请我喝杯奶茶 ☕
+## License
 
-![捐赠二维码](frontend/public/donation-qr.jpg)
+内部项目，仅供学习交流使用。
