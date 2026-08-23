@@ -1,3 +1,4 @@
+// shadcn/ui 基础按钮（Radix Slot + cva 变体），支持 asChild；页面请优先使用 BrutalButton。
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"

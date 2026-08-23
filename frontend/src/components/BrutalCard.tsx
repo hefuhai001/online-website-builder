@@ -1,3 +1,4 @@
+// 粗野主义卡片容器：硬边阴影 + 多配色变体；MotionBrutalCard 为带 hover 抬升动画的版本。
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { motion, type HTMLMotionProps } from "framer-motion";

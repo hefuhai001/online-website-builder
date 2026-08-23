@@ -1,3 +1,4 @@
+// shadcn/ui 基础输入框（无 label，基础样式；表单页面请优先使用 BrutalInput）。
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

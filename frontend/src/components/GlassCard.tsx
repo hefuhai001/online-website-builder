@@ -1,3 +1,4 @@
+// 玻璃拟态卡片（旧版设计遗留，当前未引用；新设计统一使用 BrutalCard）。
 import { motion } from "framer-motion";
 import { type ReactNode } from "react";
 

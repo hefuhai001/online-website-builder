@@ -10,6 +10,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       // 将 favicon 等静态资源一并预缓存，保证离线时完整可安装
       includeAssets: ["favicon.svg", "icons.svg"],
+      workbox: {
+        // 这些路径不能被 SPA 兜底到 index.html，必须直接走网络：
+        // /p/* 由后端返回真实 HTML，/api/* 是接口请求
+        navigateFallbackDenylist: [/^\/p\//, /^\/api\//],
+      },
       manifest: {
         id: "/",
         name: "Pageburst — 在线发布 HTML 页面",

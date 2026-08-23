@@ -1,3 +1,4 @@
+// 移动端抽屉导航（shadcn Sheet）：导航链接 + 登录态操作 + 安装按钮。
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, Zap } from "lucide-react";
 import {

@@ -1,3 +1,5 @@
+// 滚动进入视口时逐字「模糊 → 清晰」渐显的文字动效（IntersectionObserver 触发）。
+// 注：旧版设计遗留组件，当前页面未引用。
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 

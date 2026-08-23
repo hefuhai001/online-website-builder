@@ -1,3 +1,4 @@
+// 站点页脚：四栏布局（品牌 / 产品 / 资源 / 联系）与版权信息。
 import { Link } from "react-router-dom";
 import { Zap } from "lucide-react";
 

@@ -1,3 +1,4 @@
+// 粗野主义输入框 / 文本域：2px 描边、focus 高亮，内置 Label、helper 与错误提示。
 import { cn } from "@/lib/utils";
 import { forwardRef, type InputHTMLAttributes } from "react";
 

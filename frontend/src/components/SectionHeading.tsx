@@ -1,3 +1,4 @@
+// 章节标题：可选 tag 小标签、highlight 高亮词、description 描述，支持左对齐 / 居中。
 import { cn } from "@/lib/utils";
 
 interface SectionHeadingProps {

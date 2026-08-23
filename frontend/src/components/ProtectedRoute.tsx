@@ -1,3 +1,4 @@
+// 受保护路由：未登录重定向到 /login（保留来源路径），认证加载中显示占位。
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 

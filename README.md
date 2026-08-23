@@ -1,163 +1,176 @@
-# 在线 HTML 发布平台
+# Pageburst · 在线 HTML 发布平台
 
-## 1. 项目目标
+在线编写 HTML 代码，一键发布成**独立可访问的链接**，无需服务器、无需配置。适合快速分享原型、演示页面、代码片段或小作品集。
 
-构建一个在线 HTML 发布网站，用户注册/登录后可在浏览器中编写 HTML 代码，一键发布并生成可访问的公开链接（如 `/p/my-page`）。前后端采用模块化设计，便于后续扩展。
+支持 **PWA**，可安装到手机主屏 / 桌面，作为独立应用使用。
 
-## 2. 技术栈（已确认）
+- 在线编辑器（CodeMirror）与实时预览
+- 一键发布，生成公开链接 `/p/:slug`
+- 我的页面管理：创建、编辑、删除、复制链接、浏览量统计
+- 模板市场：从现成模板快速起步
+- 移动端优先的响应式布局，支持安装为 PWA
 
-| 层级 | 技术 |
-|------|------|
-| 前端框架 | React 18 + TypeScript |
-| 构建工具 | Vite |
-| UI 样式 | Tailwind CSS |
-| HTML 编辑器 | `@uiw/react-codemirror`（CodeMirror 6 React 封装）|
-| 路由 | `react-router-dom` |
-| HTTP 请求 | `axios` |
-| 后端框架 | Node.js + Express + TypeScript |
-| 数据库 | SQLite（`better-sqlite3` 或 `sqlite3`）|
-| 认证 | JWT（`jsonwebtoken`）+ `bcryptjs` 密码哈希 |
-| 开发工具 | `tsx` / `ts-node-dev`、`concurrently` |
+## 界面预览
 
-## 3. 目录结构（模块化设计）
+<img src="preview/Snipaste_2026-08-21_11-16-48.png" alt="首页" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-25.png" alt="模板市场" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-31.png" alt="编辑器" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-17-52.png" alt="我的页面" width="720" />
+
+<img src="preview/Snipaste_2026-08-21_11-18-35.png" alt="移动端页面" width="360" />
+
+## 技术栈
+
+| 层 | 技术 |
+| --- | --- |
+| 前端 | React 19 · Vite 8 · TypeScript · Tailwind CSS 3 · react-router-dom v7 · Framer Motion · CodeMirror · vite-plugin-pwa |
+| 后端 | Node.js 22 · Express 4 · better-sqlite3 · JWT · bcryptjs · zod |
+| 部署 | Docker Compose · Nginx（静态托管 + 反向代理） |
+
+## 项目结构
 
 ```
-online-website-builder/
-├── backend/                          # 后端服务
+.
+├── backend/                  # Express + SQLite 后端
 │   ├── src/
-│   │   ├── server.ts                 # 入口：启动 HTTP 服务
-│   │   ├── app.ts                    # Express 应用实例 + 中间件挂载
-│   │   ├── config/
-│   │   │   ├── database.ts           # SQLite 连接配置
-│   │   │   └── auth.ts               # JWT 密钥、过期时间等配置
-│   │   ├── database/
-│   │   │   ├── init.ts               # 数据库初始化、建表
-│   │   │   └── migrations/           # 后续迁移脚本
-│   │   ├── models/                   # 数据访问层（按表拆分）
-│   │   │   ├── user.model.ts
-│   │   │   └── page.model.ts
-│   │   ├── controllers/              # 业务控制层
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── page.controller.ts
-│   │   │   └── public.controller.ts
-│   │   ├── routes/                   # 路由层
-│   │   │   ├── auth.routes.ts
-│   │   │   ├── page.routes.ts
-│   │   │   └── public.routes.ts
-│   │   ├── middleware/
-│   │   │   ├── auth.middleware.ts    # JWT 鉴权
-│   │   │   ├── error.middleware.ts   # 统一错误处理
-│   │   │   └── validate.middleware.ts# 请求参数校验
-│   │   ├── types/
-│   │   │   └── index.ts              # 共享类型定义
-│   │   └── utils/
-│   │       ├── slug.ts               # slug 生成与校验
-│   │       └── response.ts           # 统一响应格式
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── .env
-│   └── .env.example
-├── frontend/                         # 前端应用
+│   │   ├── routes/           # /api/auth、/api/pages、/p（公开页面）
+│   │   ├── controllers/      # 业务逻辑
+│   │   ├── models/           # 数据访问层
+│   │   ├── middleware/       # JWT 鉴权、错误处理
+│   │   └── config/           # 数据库、鉴权配置
+│   ├── .env.example          # 后端环境变量示例
+│   └── Dockerfile
+├── frontend/                 # React 单页应用
 │   ├── src/
-│   │   ├── main.tsx                  # React 渲染入口
-│   │   ├── App.tsx                   # 路由配置
-│   │   ├── pages/                    # 页面组件
-│   │   │   ├── Home.tsx
-│   │   │   ├── Login.tsx
-│   │   │   ├── Register.tsx
-│   │   │   ├── Editor.tsx            # HTML 编辑器 + 发布
-│   │   │   ├── Dashboard.tsx         # 我的页面列表
-│   │   │   └── ViewPage.tsx          # 公开访问页（iframe 渲染）
-│   │   ├── components/               # 可复用组件
-│   │   │   ├── Header.tsx
-│   │   │   ├── HtmlEditor.tsx        # 基于 CodeMirror 的编辑器
-│   │   │   ├── ProtectedRoute.tsx    # 受保护路由
-│   │   │   └── PublicPreview.tsx     # HTML 预览/渲染
-│   │   ├── services/                 # API 请求层
-│   │   │   ├── api.ts                # axios 实例 + 拦截器
-│   │   │   ├── auth.service.ts
-│   │   │   └── page.service.ts
-│   │   ├── hooks/
-│   │   │   └── useAuth.ts            # 全局认证状态 hook
-│   │   ├── types/
-│   │   │   └── index.ts              # 前端类型定义
-│   │   └── utils/
-│   │       └── token.ts              # localStorage token 操作
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.ts
-│   ├── tsconfig.json
-│   ├── tailwind.config.js
-│   └── postcss.config.js
-├── package.json                      # 根项目 scripts（dev 同时启动前后端）
-├── .gitignore
-└── README.md
+│   │   ├── pages/            # 首页、模板、登录/注册、编辑器、Dashboard、预览
+│   │   ├── components/       # 粗野主义设计系统组件
+│   │   ├── services/         # API 封装（axios）
+│   │   ├── hooks/            # 认证、安装提示等逻辑
+│   │   └── data/             # 模板静态数据
+│   ├── nginx.conf            # 生产 Nginx 配置（SPA 回退 + 反向代理）
+│   ├── vite.config.ts        # Vite + PWA 配置
+│   └── Dockerfile
+├── data/                     # SQLite 数据文件（Docker 挂载，持久化）
+├── docker-compose.yml        # 一键部署编排
+├── RECHANGE.md               # 前端商业化重设计规范
+└── package.json              # npm workspaces（含前后端开发脚本）
 ```
 
-## 4. 数据库设计（SQLite）
+## 快速开始
 
-### users 表
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| id | INTEGER PRIMARY KEY AUTOINCREMENT | 用户 ID |
-| username | TEXT UNIQUE NOT NULL | 用户名 |
-| password_hash | TEXT NOT NULL | bcrypt 密码哈希 |
-| created_at | DATETIME DEFAULT CURRENT_TIMESTAMP | 创建时间 |
+### 本地开发
 
-### pages 表
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| id | INTEGER PRIMARY KEY AUTOINCREMENT | 页面 ID |
-| slug | TEXT UNIQUE NOT NULL | 公开链接后缀 |
-| title | TEXT | 页面标题 |
-| html_content | TEXT NOT NULL | 完整 HTML 代码 |
-| user_id | INTEGER NOT NULL | 所属用户（外键） |
-| is_public | INTEGER DEFAULT 1 | 是否公开 |
-| view_count | INTEGER DEFAULT 0 | 访问次数 |
-| created_at | DATETIME DEFAULT CURRENT_TIMESTAMP | 创建时间 |
-| updated_at | DATETIME DEFAULT CURRENT_TIMESTAMP | 更新时间 |
+需要 Node.js 22+。
 
-## 5. API 设计
+```bash
+# 1. 安装依赖（npm workspaces，根目录一条命令装完前后端）
+npm install
 
-### 认证模块（`/api/auth`）
+# 2. 同时启动前后端
+npm run dev
+```
+
+- 前端开发服务器：<http://localhost:5174>
+- 后端 API：<http://localhost:3001>
+- 开发模式由 Vite 代理 `/api` 与 `/p` 到后端，跨域无需额外配置。
+
+也可以分开启动：
+
+```bash
+npm run dev:backend   # 后端，tsx watch，端口 3001
+npm run dev:frontend  # 前端，Vite，端口 5174
+```
+
+### Docker 一键部署
+
+```bash
+docker compose up -d --build
+```
+
+访问 <http://localhost:8080>。数据保存在宿主机 `./data` 目录，容器重建不丢失。
+
+其他命令：
+
+```bash
+npm run docker:down    # 停止容器（数据保留）
+npm run docker:logs    # 查看日志
+```
+
+## 环境变量
+
+### 后端（`backend/.env`，参考 `.env.example`）
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `3001` | 后端监听端口 |
+| `DATABASE_URL` | `../data/data.sqlite` | SQLite 文件路径（相对 backend 目录；统一使用仓库根目录 `data/data.sqlite`，与 Docker 部署一致） |
+| `JWT_SECRET` | 开发默认值 | JWT 签名密钥，**生产环境务必通过环境变量覆盖** |
+| `JWT_EXPIRES_IN` | `7d` | Token 有效期 |
+| `NODE_ENV` | `development` | 运行环境 |
+
+### Docker（`docker-compose.yml`）
+
+```bash
+JWT_SECRET=你的强随机密钥 docker compose up -d --build
+```
+
+## API 文档
+
+后端基址：`http://localhost:3001`（生产经 Nginx 同域 `/api` 代理）。
+
+统一响应格式：
+
+```jsonc
+// 成功
+{ "success": true, "data": { ... } }
+// 失败
+{ "success": false, "error": { "code": "CODE", "message": "错误信息", "details?" : [...] } }
+```
+
+### 认证 `/api/auth`
+
+| 方法 | 路径 | 鉴权 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register` | 否 | `{ username, password }`，用户名 3-30 位字母数字下划线连字符，密码至少 6 位；成功返回 `{ user, token }` |
+| POST | `/api/auth/login` | 否 | `{ username, password }`，返回 `{ user, token }` |
+| GET | `/api/auth/me` | 是（Bearer） | 返回当前用户 `{ id, username }` |
+
+### 页面 `/api/pages`（全部需要登录，请求头 `Authorization: Bearer <token>`）
+
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/auth/register` | 注册（username, password） |
-| POST | `/api/auth/login` | 登录，返回 JWT |
-| GET | `/api/auth/me` | 获取当前用户信息（需登录） |
-
-### 页面管理模块（`/api/pages`，需登录）
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/pages` | 创建/发布页面（title, slug, html_content） |
-| GET | `/api/pages` | 获取当前用户页面列表 |
-| GET | `/api/pages/:id` | 获取单个页面详情 |
-| PUT | `/api/pages/:id` | 更新页面 |
+| --- | --- | --- |
+| POST | `/api/pages` | 创建页面。Body：`{ html_content, title?, slug? }`；slug 不填或冲突时自动生成/加随机后缀 |
+| GET | `/api/pages` | 当前用户的页面列表 |
+| GET | `/api/pages/:id` | 页面详情 |
+| PUT | `/api/pages/:id` | 更新 `{ title?, slug?, html_content?, is_public? }` |
 | DELETE | `/api/pages/:id` | 删除页面 |
 
-### 公开访问模块
+### 公开页面 `/p/:slug`（无需登录）
+
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| GET | `/p/:slug` | 直接返回 HTML 内容（`Content-Type: text/html`） |
+| --- | --- | --- |
+| GET | `/p/:slug` | 返回页面渲染后的 HTML（`text/html`），并累加浏览量；页面不存在或未公开时返回 404 |
+| GET | `/api/health` | 健康检查，返回 `{ status: "ok" }` |
 
-## 6. 关键业务规则
+### slug 规则
 
-1. **slug 规则**：仅允许字母、数字、连字符、下划线；长度 3-50；唯一；若用户不填写则自动生成随机字符串。
-2. **认证**：登录后前端将 JWT 存入 `localStorage`，请求头携带 `Authorization: Bearer <token>`。
-3. **HTML 渲染**：公开访问 `/p/:slug` 直接输出原始 HTML，前端预览使用 `srcdoc` 或 Blob URL 在 iframe 中安全渲染。
-4. **模块化原则**：路由/控制器/模型/服务分层，避免逻辑耦合；前后端均按功能模块拆分到独立目录。
+- 3–50 位，仅允许字母、数字、`-`、`_`
+- 不指定时自动生成随机 slug
+- 指定但已被占用时，自动追加随机后缀（如 `create-279c1d`）
 
-## 7. 实现步骤
+## 数据存储
 
-1. **项目初始化**
-   - 创建根 `package.json`，配置 `dev` 脚本用 `concurrently` 同时启动前后端。
-   - 配置 `.gitignore`。
+- 使用 SQLite（`better-sqlite3`），开启 WAL 模式与外键约束。
+- 开发环境与 Docker 统一使用仓库根目录 `data/data.sqlite`，避免两套数据漂移（见 `.env.example` 注释）。
+- 表结构：`users`、`pages`（含 `view_count` 浏览量、`is_public` 可见性）。首次启动自动建表。
+- 数据库文件已被 `.gitignore` 忽略，请勿提交到仓库。
 
-2. **后端搭建**
-   - 初始化 `backend/package.json`，安装 Express、TypeScript、SQLite、JWT、bcryptjs、CORS 等依赖。
-   - 配置 `tsconfig.json`、环境变量 `.env`。
-   - 搭建 `server.ts → app.ts → routes → controllers → models → database` 的分层骨架。
+## 部署到生产
 
+<<<<<<< HEAD
 ---
 
 ## 赞助 / Donate
@@ -165,5 +178,3 @@ online-website-builder/
 如果这个项目对你有帮助，欢迎请我喝杯奶茶 ☕
 
 ![捐赠二维码](frontend/public/donation-qr.jpg)
-
-   
