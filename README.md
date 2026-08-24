@@ -12,15 +12,13 @@
 
 ## 界面预览
 
-<img src="preview/Snipaste_2026-08-21_11-16-48.png" alt="首页" width="720" />
+<p align="center">
+  <img src="preview/screenshot-desktop.png" alt="首页" width="70%" />
+</p>
 
-<img src="preview/Snipaste_2026-08-21_11-17-25.png" alt="模板市场" width="720" />
-
-<img src="preview/Snipaste_2026-08-21_11-17-31.png" alt="编辑器" width="720" />
-
-<img src="preview/Snipaste_2026-08-21_11-17-52.png" alt="我的页面" width="720" />
-
-<img src="preview/Snipaste_2026-08-21_11-18-35.png" alt="移动端页面" width="360" />
+<p align="center">
+  <img src="preview/screenshot-mobile.png" alt="移动端页面" width="25%" />
+</p>
 
 ## 技术栈
 
