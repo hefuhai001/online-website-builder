@@ -17,6 +17,12 @@ services:
       JWT_SECRET: ${JWT_SECRET:-pageburst-dev-secret-change-me}
     volumes:
       - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - webnet
 
@@ -25,10 +31,18 @@ services:
     container_name: pageburst-frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     # Nginx 托管静态资源，并将 /api、/p 反向代理到 backend
     ports:
       - "8080:80"
+    healthcheck:
+      # 通过 nginx 代理探测后端 API，同时验证 nginx 与反向代理链路是否正常
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - webnet
 
