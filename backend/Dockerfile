@@ -1,15 +1,11 @@
 # ---------- 构建阶段 ----------
-FROM node:22 AS builder
+FROM node:22-alpine AS builder
+ARG NPM_REGISTRY=https://registry.npmmirror.com
 WORKDIR /app
-
-# better-sqlite3 为原生模块：预编译二进制缺失时需编译工具兜底
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/*
 
 # 先安装依赖以利用 Docker 层缓存
 COPY package.json ./
-RUN npm install --no-audit --no-fund --registry=https://registry.npmmirror.com
+RUN npm install --no-audit --no-fund --registry=${NPM_REGISTRY}
 
 COPY tsconfig.json ./
 COPY src ./src
@@ -19,7 +15,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # ---------- 运行阶段 ----------
-FROM node:22.19.0 AS runtime
+FROM node:22-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
